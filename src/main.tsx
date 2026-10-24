@@ -5,3 +5,4 @@ import './styles.css';
 import './accessibility.css';
 import './upgrade.css';
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
+import './library.css';

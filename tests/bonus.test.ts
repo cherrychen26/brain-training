@@ -54,7 +54,7 @@ it('旧版无加练字段继续正常读取，不追溯生成第二组',()=>{con
 it('30个种子的第二组优先未用类型、题目去重、可解且沿用独立等级',()=>{
  for(let i=0;i<30;i++){const data=newData();data.profileId=`bonus-${i}`;data.difficulties.sudoku.level=6;const d=first(99,'completed',startSession(data,day)),s=d.active!,cut=s.bonus!.firstCount;
  const signatures=s.prepared!.map(r=>questionSignature(r.state));expect(new Set(signatures).size).toBe(signatures.length);
- const firstIds=s.plan.slice(0,cut),second=s.plan.slice(cut);const unused=11-new Set(firstIds).size;expect(second.slice(0,Math.min(unused,second.length)).every(id=>!firstIds.includes(id))).toBe(true);
+ const firstIds=s.plan.slice(0,cut),second=s.plan.slice(cut);const unused=18-new Set(firstIds).size;expect(second.slice(0,Math.min(unused,second.length)).every(id=>!firstIds.includes(id))).toBe(true);
  for(const r of s.prepared!.slice(cut)){expect(validState(r.state)).toBe(true);expect(r.level).toBe(d.difficulties[r.game].level)}
  }
 });
