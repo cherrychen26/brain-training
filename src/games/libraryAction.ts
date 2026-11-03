@@ -8,8 +8,9 @@ export function libraryAction(r:Round,s:LibraryState,a:Action){const q=s.questio
  let submitted=false,correct=0,total=0;
  if(a.type==='cell'&&a.index>=0&&a.index<q.items.length&&!q.choices.length){if(s.selected.includes(a.index))s.selected=s.selected.filter(i=>i!==a.index);else s.selected.push(a.index)}
  if(a.type==='choice'&&q.choices[a.value]!==undefined){submitted=true;total=1;correct=Number(q.answers[0]===a.value)}
- if(a.type==='answer')s.input=a.value.replace(/[^0-9]/g,'').slice(0,12);
+ if(a.type==='answer')s.input=s.kind==='arithmetic'?a.value.slice(0,8):a.value.replace(/[^0-9]/g,'').slice(0,12);
+ if(a.type==='submit'&&s.kind==='arithmetic'){if(!/^\d{1,8}$/.test(s.input)){r.message='请输入整数答案。';return r}submitted=true;total=1;correct=Number(Number(s.input)===q.numericAnswer)}
  if(a.type==='submit'&&s.kind==='reverse'){if(s.input.length!==q.sequence!.length){r.message='请输入完整的倒序数字。';return r}submitted=true;total=q.sequence!.length;correct=[...q.sequence!].reverse().filter((n,i)=>n===s.input[i]).length;}
- if(a.type==='submit'&&!q.choices.length&&s.kind!=='reverse'){if(s.selected.length!==q.answers.length){r.message=`请选择${q.answers.length}个位置再确认。`;return r}submitted=true;total=q.answers.length;correct=s.selected.filter(i=>q.answers.includes(i)).length}
+ if(a.type==='submit'&&!q.choices.length&&s.kind!=='reverse'&&s.kind!=='arithmetic'){if(s.selected.length!==q.answers.length){r.message=`请选择${q.answers.length}个位置再确认。`;return r}submitted=true;total=q.answers.length;correct=s.selected.filter(i=>q.answers.includes(i)).length}
  if(submitted){r.attempts+=total;r.correct+=correct;s.responseTimes.push(Math.max(0,r.elapsed-s.questionStart));s.streak=correct===total?s.streak+1:0;s.bestStreak=Math.max(s.bestStreak,s.streak);if(s.kind==='reverse'&&s.streak>=3)s.maxLength=Math.max(s.maxLength,total);s.phase='feedback';s.done=s.index===s.questions.length-1;r.message=(correct===total?'全部正确！':'本题答对'+correct+'/'+total+'。')+q.explanation}return r;
 }

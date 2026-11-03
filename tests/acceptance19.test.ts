@@ -1,0 +1,9 @@
+import {it,expect} from 'vitest';
+import {dailyPlan} from '../src/domain/planner';
+import {gameIds,gameMeta} from '../src/domain/types';
+import {newData} from '../src/domain/session';
+import {adjust} from '../src/domain/adaptive';
+import type {Result} from '../src/domain/types';
+it('20个用户全年计划可复现、无相邻重复、每周多领域、19项均获抽取',()=>{for(let user=0;user<20;user++){const counts=new Map(gameIds.map(id=>[id,0]));let previous='',skills=new Set<string>();for(let day=0;day<364;day++){const date=new Date(Date.UTC(2026,0,1+day)).toISOString().slice(0,10),p=dailyPlan(date,String(user));expect(p).toEqual(dailyPlan(date,String(user)));expect(p.length).toBeGreaterThanOrEqual(3);expect(p.length).toBeLessThanOrEqual(5);expect(new Set(p).size).toBe(p.length);const key=[...p].sort().join();expect(key).not.toBe(previous);previous=key;p.forEach(id=>{counts.set(id,counts.get(id)!+1);skills.add(gameMeta[id].skill)});if(day%7===6){expect(skills.size).toBeGreaterThanOrEqual(5);skills=new Set()}}for(const count of counts.values())expect(count).toBeGreaterThan(0)}});
+it('19项游戏独立升级降级，单次失误不影响其他游戏',()=>{for(const id of gameIds){const d=newData();d.difficulties[id].level=5;const good:Result={id:'test',sessionId:'test',game:id,level:5,date:'2026-11-03',day:'2026-11-03',duration:30,target:100,correct:10,attempts:10,hints:0,outcome:'completed',before:5,after:5,rated:true};d.results=Array.from({length:5},(_,i)=>({...good,id:String(i)}));adjust(d,id);expect(d.difficulties[id].level).toBe(6);for(const other of gameIds.filter(x=>x!==id))expect(d.difficulties[other].level).toBe(1);d.difficulties[id]={level:5,lastChangeCount:0};d.results[4]={...good,correct:0};adjust(d,id);expect(d.difficulties[id].level).toBe(5);d.results=d.results.map(r=>({...r,correct:0,outcome:'timeout'}));adjust(d,id);expect(d.difficulties[id].level).toBe(4)}});
+
