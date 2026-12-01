@@ -10,7 +10,7 @@ const arr=(v:unknown,max=100)=>Array.isArray(v)&&v.length<=max;
 const ints=(v:unknown,max=100,valueMax=100)=>arr(v,max)&&(v as unknown[]).every(x=>num(x,0,valueMax)&&Number.isInteger(x));
 function basicState(v:unknown):v is GameState{
  if(!obj(v)||!gameIds.includes(v.kind as never))return false;
- switch(v.kind){case 'stroop':case 'idioms':case 'reverse':case 'arithmetic':case 'rotation':case 'gridmemory':case 'search':case 'shapepattern':return validLibrary(v);
+ switch(v.kind){case 'stroop':case 'idioms':case 'reverse':case 'route':case 'estimate':case 'puzzle':case 'words':case 'tracking':case 'events':case 'audio':case 'arithmetic':case 'rotation':case 'gridmemory':case 'search':case 'shapepattern':return validLibrary(v);
  case 'differences':return num(v.size,4,6)&&ints(v.left,36,7)&&ints(v.right,36,7)&&ints(v.differences,9,35)&&ints(v.found,9,35)&&(v.left as number[]).length===Number(v.size)**2&&(v.right as number[]).length===Number(v.size)**2;
  case 'maze':return num(v.size,7,15)&&ints(v.cells,225,1)&&(v.cells as number[]).length===Number(v.size)**2&&num(v.player,0,224)&&num(v.start,0,224)&&num(v.goal,0,224);
  case 'links':return num(v.width,4,6)&&ints(v.cells,48,12)&&(v.cells as number[]).length%Number(v.width)===0&&(v.selected===null||num(v.selected,0,(v.cells as number[]).length-1));
@@ -28,7 +28,7 @@ export function validState(v:unknown):v is GameState{
  if(v&&typeof v==='object'&&(libraryIds as readonly string[]).includes(String((v as {kind:string}).kind)))return validLibrary(v);
  if(!basicState(v))return false;const integer=(n:number,min:number,max:number)=>Number.isInteger(n)&&n>=min&&n<=max;
  switch(v.kind){
- case 'arithmetic':case 'rotation':case 'stroop':case 'idioms':case 'reverse':case 'gridmemory':case 'search':case 'shapepattern':return validLibrary(v);
+ case 'route':case 'estimate':case 'puzzle':case 'words':case 'tracking':case 'events':case 'audio':case 'arithmetic':case 'rotation':case 'stroop':case 'idioms':case 'reverse':case 'gridmemory':case 'search':case 'shapepattern':return validLibrary(v);
  case 'differences':return new Set(v.differences).size===v.differences.length&&v.left.every((n,i)=>(n!==v.right[i])===v.differences.includes(i))&&v.found.every(i=>v.differences.includes(i));
  case 'maze':return mazeRoute(v).length>0;
  case 'links':return [...new Set(v.cells)].every(n=>!n||v.cells.filter(x=>x===n).length%2===0);

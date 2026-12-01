@@ -1,9 +1,16 @@
 import type {LibraryState} from '../games/library';
 import type {differencePuzzle,mazePuzzle,linkPuzzle} from '../games/visual';
-export const gameIds = ['schulte','sudoku','twentyfour','memory','sokoban','numbers','patterns','reaction','differences','maze','links','gridmemory','search','shapepattern','stroop','idioms','reverse','rotation','arithmetic'] as const;
+export const gameIds = ['schulte','sudoku','twentyfour','memory','sokoban','numbers','patterns','reaction','differences','maze','links','gridmemory','search','shapepattern','stroop','idioms','reverse','rotation','arithmetic','route','estimate','puzzle','words','tracking','events','audio'] as const;
 export type GameId = typeof gameIds[number];
 export type VisualState=({kind:'differences'}&ReturnType<typeof differencePuzzle>)|({kind:'maze'}&ReturnType<typeof mazePuzzle>)|({kind:'links'}&ReturnType<typeof linkPuzzle>);
 export const gameMeta:Record<GameId,{name:string;skill:string;description:string;color:number}> = {
+route:{name:'路线记忆',skill:'记忆力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:0},
+estimate:{name:'数量估算',skill:'计算力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:1},
+puzzle:{name:'空间拼图',skill:'规划力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:2},
+words:{name:'词语分类',skill:'语言力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:3},
+tracking:{name:'多目标追踪',skill:'专注力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:4},
+events:{name:'事件顺序记忆',skill:'记忆力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:0},
+audio:{name:'听觉序列记忆',skill:'记忆力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:1},
  arithmetic:{name:'心算挑战',skill:'计算力',description:'不用计算器，心算加减乘除；先括号再乘除后加减。',color:3},
  stroop:{name:'颜色干扰训练',skill:'专注力',description:'按本题规则识别颜色，留意规则切换。',color:3},idioms:{name:'成语填字',skill:'语言力',description:'根据释义补全成语。',color:2},reverse:{name:'数字倒序记忆',skill:'数字能力',description:'记住依次出现的数字，再倒序输入。',color:1},
  rotation:{name:'图形旋转识别',skill:'规划力',description:'只旋转不翻面，寻找相同图形。',color:4},

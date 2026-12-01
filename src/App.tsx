@@ -13,7 +13,7 @@ import {Reports,HistoryPage,Empty} from './components/Reports';
 import type {Action} from './games/engine';
 type Page='home'|'training'|'reports'|'history'|'settings';
 type InstallEvent=Event&{prompt:()=>Promise<void>;userChoice:Promise<{outcome:string}>};
-const icons={arithmetic:Calculator,rotation:Package,stroop:Sun,idioms:Hash,reverse:Calculator,gridmemory:Grid2X2,search:Sun,shapepattern:Sparkles,differences:Copy,maze:Package,links:Grid2X2,schulte:Grid2X2,sudoku:Hash,twentyfour:Calculator,memory:Copy,sokoban:Package,numbers:Hash,patterns:Sparkles,reaction:Sun};
+const icons={route:Grid2X2,estimate:Grid2X2,puzzle:Grid2X2,words:Grid2X2,tracking:Grid2X2,events:Grid2X2,audio:Grid2X2,arithmetic:Calculator,rotation:Package,stroop:Sun,idioms:Hash,reverse:Calculator,gridmemory:Grid2X2,search:Sun,shapepattern:Sparkles,differences:Copy,maze:Package,links:Grid2X2,schulte:Grid2X2,sudoku:Hash,twentyfour:Calculator,memory:Copy,sokoban:Package,numbers:Hash,patterns:Sparkles,reaction:Sun};
 const route=():Page=>{const p=location.hash.replace('#/','');return ['home','training','reports','history','settings'].includes(p)?p as Page:'home'};
 const time=(seconds:number)=>`${Math.floor(Math.max(0,seconds)/60)}:${String(Math.floor(Math.max(0,seconds)%60)).padStart(2,'0')}`;
 function download(data:AppData,suffix=''){const blob=new Blob([JSON.stringify(exportBackup(data),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`每日脑力健身房-${localDay()}${suffix}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
