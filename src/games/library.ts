@@ -1,14 +1,16 @@
 import {phase3Ids,phase3Question,type Phase3Id} from './phase3';
 import {arithmeticQuestion} from './arithmetic';
-import {idioms} from './idioms';
+import {selectIdioms,idiomQuestion,type IdiomProgress} from './idioms';
 import {shuffle} from '../domain/random';
 export const libraryIds=['gridmemory','search','shapepattern','stroop','idioms','reverse','rotation','arithmetic','route','estimate','puzzle','words','tracking','events','audio'] as const;
 export type LibraryId=typeof libraryIds[number];
-export interface LibraryQuestion {prompt:string;items:string[];answers:number[];choices:string[];explanation:string;size:number;sequence?:string;ink?:string;inkMark?:string;boardSize?:number;exposure:number;numericAnswer?:number;ordered?:boolean;puzzle?:boolean;frames?:number[][];targetCount?:number}
+export interface LibraryQuestion {idiomId?:string;idiomPositions?:number[];prompt:string;items:string[];answers:number[];choices:string[];explanation:string;size:number;sequence?:string;ink?:string;inkMark?:string;boardSize?:number;exposure:number;numericAnswer?:number;ordered?:boolean;puzzle?:boolean;frames?:number[][];targetCount?:number}
 export interface LibraryState {kind:LibraryId;questions:LibraryQuestion[];index:number;phase:'show'|'answer'|'feedback';deadline:number;selected:number[];input:string;done:boolean;streak:number;bestStreak:number;maxLength:number;responseTimes:number[];questionStart:number}
 const symbols=['●','▲','■','◆','★','✚','♥','☀'];
-export function makeLibrary(kind:LibraryId,level:number,rng:()=>number):LibraryState{
- const idiomOrder=shuffle([...idioms.slice(0,level<=3?6:11)],rng);
+export function makeLibrary(kind:LibraryId,level:number,rng:()=>number,progress?:IdiomProgress):LibraryState{
+ // Preserve the old RNG advancement for all unrelated games and existing seeded plans.
+ if(kind!=='idioms')for(let i=(level<=3?6:11)-1;i>0;i--)rng();
+ const idiomOrder=kind==='idioms'?selectIdioms(level,Math.min(8,2+level),rng,progress):[];
  const questions=Array.from({length:(phase3Ids as readonly string[]).includes(kind)&&kind!=='words'?3:kind==='idioms'?Math.min(8,2+level):2+level},(_,trial):LibraryQuestion=>{
   if((phase3Ids as readonly string[]).includes(kind))return phase3Question(kind as Phase3Id,level,rng);
   if(kind==='arithmetic')return arithmeticQuestion(level,rng);
@@ -16,7 +18,7 @@ export function makeLibrary(kind:LibraryId,level:number,rng:()=>number):LibraryS
   if(kind==='reverse'){const length=level+2,sequence=Array.from({length},()=>Math.floor(rng()*10)).join('');return {prompt:'依次记住数字，隐藏后倒序输入。',sequence,items:[],answers:[0],choices:[],explanation:'正确倒序：'+[...sequence].reverse().join(''),size:0,exposure:length*Math.max(.6,1.5-level*.06)}}
   if(kind==='stroop'&&level>=4&&trial%3!==0){const number=1+Math.floor(rng()*(level*10)),parity=trial%3===1,answer=parity?number%2:Number(number>=level*5);return {prompt:parity?'切换规则：判断奇偶':'切换规则：判断是否达到'+level*5,items:[String(number)],choices:parity?['偶数','奇数']:['小于门槛','达到门槛'],answers:[answer],explanation:'正确选项：'+(parity?['偶数','奇数'][answer]:['小于门槛','达到门槛'][answer]),size:0,exposure:0}}
   if(kind==='stroop'){const names=['红','蓝','绿','棕','紫','黑'],inks=['#ae2626','#194caa','#18643b','#855000','#773b91','#222222'],n=Math.min(6,3+Math.floor(level/3)),ink=Math.floor(rng()*n),word=level<=2?ink:(ink+1+Math.floor(rng()*(n-1)))%n,meaning=level>=7&&trial%2===1;return {prompt:meaning?'本题规则：选择文字含义（忽略字体颜色）。':'本题规则：选择字体实际颜色（忽略文字含义）。',items:[names[word]],ink:inks[ink],inkMark:['●','▲','■','◆','★','✚'][ink],answers:[meaning?word:ink],choices:names.slice(0,n).map((name,i)=>['●','▲','■','◆','★','✚'][i]+' '+name),explanation:'本题应选'+names[meaning?word:ink]+'色。',size:0,exposure:0}}
-  if(kind==='idioms'){const [word,meaning]=idiomOrder[trial%idiomOrder.length],missing=level>=7?2:1,at=Math.floor(rng()*(5-missing)),answer=word.slice(at,at+missing),wrong=shuffle([...new Set(idioms.flatMap(([w])=>[...w]))].filter(c=>!answer.includes(c)),rng),choices=shuffle([answer,...wrong.slice(0,level>=9?level-5:3).map(c=>c.repeat(missing))],rng);return {prompt:word.slice(0,at)+'□'.repeat(missing)+word.slice(at+missing)+'：'+meaning,items:[],answers:[choices.indexOf(answer)],choices,explanation:word+'：'+meaning,size:0,exposure:0}}
+  if(kind==='idioms')return idiomQuestion(idiomOrder[trial],level,rng);
   if(kind==='gridmemory'){const size=3+Math.floor((level-1)/3),count=level+1;return {prompt:'记住亮起的位置，隐藏后选出这些方格。',items:Array(size*size).fill(''),answers:shuffle(Array.from({length:size*size},(_,i)=>i),rng).slice(0,count),choices:[],explanation:'绿色带星号的方格是原先亮起的位置。',size,exposure:Math.max(2,6-level*.25)}}
   if(kind==='search'){const size=4+Math.floor((level-1)/3),count=1+Math.floor((level-1)/2),pair=[['○','●'],['口','回'],['日','目'],['土','士']][Math.floor((level-1)/3)],answers=shuffle(Array.from({length:size*size},(_,i)=>i),rng).slice(0,count);return {prompt:`找出所有“${pair[1]}”，共${count}个。`,items:Array.from({length:size*size},(_,i)=>answers.includes(i)?pair[1]:pair[0]),answers,choices:[],explanation:`目标是“${pair[1]}”，其余都是“${pair[0]}”。`,size,exposure:0}}
   const start=Math.floor(rng()*symbols.length),step=1+Math.floor((level-1)/3),count=level>=4?2:1;

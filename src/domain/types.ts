@@ -1,3 +1,4 @@
+import type {IdiomProgress} from '../games/idioms';
 import type {LibraryState} from '../games/library';
 import type {differencePuzzle,mazePuzzle,linkPuzzle} from '../games/visual';
 export const gameIds = ['schulte','sudoku','twentyfour','memory','sokoban','numbers','patterns','reaction','differences','maze','links','gridmemory','search','shapepattern','stroop','idioms','reverse','rotation','arithmetic','route','estimate','puzzle','words','tracking','events','audio'] as const;
@@ -43,4 +44,4 @@ export interface SokobanState extends SokobanBoard {kind:'sokoban';initial:Sokob
 export type GameState=LibraryState|VisualState|SchulteState|SudokuState|TwentyFourState|MemoryState|SokobanState|NumbersState|PatternsState|ReactionState;
 export interface Round {initialState?:GameState;ready?:boolean;manualLevel?:boolean;game:GameId;level:number;elapsed:number;limit:number;correct:number;attempts:number;hints:number;state:GameState;message:string}
 export interface Session {bonus?:{firstCount:number;generated:boolean;blocked:boolean;firstSeconds?:number};id:string;day:string;startedAt:string;plan:GameId[];index:number;elapsed:number;limit:number;paused:boolean;round:Round|null;results:Result[];finished:boolean;mode?:'daily'|'practice'|'legacy';version?:number;seed?:string;prepared?:Round[];replacements?:number[];transition?:number;review?:Round|null;endReason?:string}
-export interface AppData {schemaVersion:1|2;settings:Settings;difficulties:Record<GameId,Difficulty>;results:Result[];active:Session|null;profileId?:string;plans?:Record<string,Session>}
+export interface AppData {idiomProgress?:IdiomProgress;schemaVersion:1|2;settings:Settings;difficulties:Record<GameId,Difficulty>;results:Result[];active:Session|null;profileId?:string;plans?:Record<string,Session>}

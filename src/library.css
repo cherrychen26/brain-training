@@ -3,3 +3,5 @@
 .sudoku-grid button { min-width: 0; }
 @media(max-width:600px){.sudoku-grid {width:100%;}.sudoku-grid button {font-size:20px;min-height:34px;padding:0;}.library-grid {overflow-x:auto;}.library-grid button {min-width:32px!important;}.sequence-row {overflow-wrap:anywhere;}.game-controls {flex-wrap:wrap;}}
 @media(max-width:600px){.schulte-grid[data-size="6"]{gap:4px}.schulte-grid[data-size="6"] button,.large-text .schulte-grid[data-size="6"] button{min-width:0;padding:0;font-size:20px;min-height:44px}}
+
+.idiom-stats{margin:12px 0;padding:12px;border:1px solid #cbd7cb;border-radius:12px;overflow-wrap:anywhere}.idiom-stats summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.idiom-learning{margin:16px 0;padding:16px;background:var(--surface,#f5f7ee);border:1px solid #cbd7cb;border-radius:12px;text-align:left;overflow-wrap:anywhere}.idiom-learning strong{font-size:1.4em}.idiom-learning p{margin:8px 0}

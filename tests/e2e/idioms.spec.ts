@@ -1,0 +1,25 @@
+import {test,expect,type Page} from '@playwright/test';
+import path from 'node:path';
+import {readFileSync} from 'node:fs';
+import type {AppData} from '../../src/domain/types';
+import {idiomById} from '../../src/games/idioms';
+async function read(page:Page):Promise<AppData>{return page.evaluate(()=>new Promise(resolve=>{const req=indexedDB.open('daily-brain-gym');req.onsuccess=()=>{const db=req.result,r=db.transaction('state').objectStore('state').get('main');r.onsuccess=()=>{db.close();resolve(r.result)}}}))}
+function state(d:AppData){const s=d.active!.round!.state;if(s.kind!=='idioms')throw Error();return s}
+async function enter(page:Page){await page.getByRole('button',{name:'成语填字',exact:true}).click();await page.getByRole('button',{name:'确认并开始训练',exact:true}).click()}
+for(const mobile of [false,true])test(`成语${mobile?'手机':'桌面'}：反馈、刷新、同组去重、结算与新题优先`,async({page})=>{
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));if(mobile)await page.setViewportSize({width:390,height:844});await page.goto('./');await enter(page);
+ const start=await read(page),s=state(start),ids=s.questions.map(q=>q.idiomId!);expect(new Set(ids).size).toBe(ids.length);const q=s.questions[0],item=idiomById.get(q.idiomId!)!;
+ await page.locator('.pattern-choices button').nth((q.answers[0]+1)%q.choices.length).click();await expect(page.getByLabel('成语学习反馈')).toContainText(item.word);await expect(page.getByLabel('成语学习反馈')).toContainText(item.pinyin);await expect(page.locator('.idiom-stats')).toContainText('已学习 1 条');
+ await page.getByRole('button',{name:'重新开始本题',exact:true}).click();await page.getByRole('button',{name:'暂停',exact:true}).click();await expect(page.getByText('已存到本机',{exact:true})).toBeVisible();const saved=await read(page);await page.reload();await page.getByRole('button',{name:'继续训练',exact:true}).click();expect((await read(page)).idiomProgress).toEqual(saved.idiomProgress);expect(state(await read(page)).phase).toBe('feedback');
+ await page.screenshot({path:path.resolve('../../work',`成语反馈-${mobile?'手机':'桌面'}-${Date.now()}.png`),fullPage:true});
+ for(let i=1;i<ids.length;i++){await page.getByRole('button',{name:'下一题',exact:true}).click();const current=state(await read(page));await page.locator('.pattern-choices button').nth(current.questions[current.index].answers[0]).click()}
+ await expect(page.getByRole('heading',{name:'把掌声送给自己'})).toBeVisible();await expect(page.getByLabel('最后一题成语反馈')).toContainText(idiomById.get(ids.at(-1)!)!.word);const complete=await read(page);expect(complete.results.at(-1)!.correct).toBe(ids.length-1);expect(complete.idiomProgress!.records[ids[0]].answered).toBe(1);
+ await page.getByRole('button',{name:'回到首页',exact:true}).click();expect(await page.locator('.practice-links button').count()).toBe(26);await enter(page);expect(state(await read(page)).questions.every(x=>!ids.includes(x.idiomId!))).toBe(true);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+});
+test('成语10级手机大字、备份导入不重计、首次升级保留旧成绩',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('./');await expect(page.getByText('已存到本机',{exact:true})).toBeVisible();const old=await read(page);old.difficulties.idioms.level=10;old.difficulties.sudoku.level=8;old.settings.largeText=true;old.settings.highContrast=true;
+ await page.evaluate(d=>new Promise<void>(resolve=>{const req=indexedDB.open('daily-brain-gym');req.onsuccess=()=>{const db=req.result,tx=db.transaction('state','readwrite');tx.objectStore('state').put(d,'main');tx.oncomplete=()=>{db.close();resolve()}}}),old);await page.reload();await enter(page);const s=state(await read(page)),q=s.questions[0];expect(q.idiomPositions).toHaveLength(3);expect(q.choices).toHaveLength(6);await page.locator('.pattern-choices button').nth(q.answers[0]).click();await page.getByRole('button',{name:'偏好设置',exact:true}).click();
+ const promise=page.waitForEvent('download');await page.getByRole('button',{name:'导出 JSON 备份',exact:true}).click();const dl=await promise,file=path.resolve('../../work',`成语测试备份-${Date.now()}.json`);await dl.saveAs(file);const before=await read(page);const backup=JSON.parse(readFileSync(file,'utf8'));expect(backup.idiomProgress).toEqual(before.idiomProgress);
+ for(let i=0;i<2;i++){await page.getByLabel('导入 JSON 备份',{exact:true}).setInputFiles(file);await page.getByRole('button',{name:'合并并恢复偏好',exact:true}).click();await expect(page.getByRole('status').filter({hasText:'已合并 0 条'})).toBeVisible()}
+ await page.reload();const after=await read(page);expect(after.idiomProgress).toEqual(before.idiomProgress);expect(after.difficulties.sudoku.level).toBe(8);await page.getByRole('button',{name:'今日训练',exact:true}).click();await page.getByRole('button',{name:'继续未完成训练',exact:true}).click();await page.getByRole('button',{name:'继续训练',exact:true}).click();await expect(page.getByLabel('成语学习反馈')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:path.resolve('../../work',`成语10级手机-${Date.now()}.png`),fullPage:true});
+});
