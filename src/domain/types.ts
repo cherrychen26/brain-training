@@ -11,7 +11,7 @@ puzzle:{name:'空间拼图',skill:'规划力',description:'先阅读示范，再
 words:{name:'词语分类',skill:'语言力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:3},
 tracking:{name:'多目标追踪',skill:'专注力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:4},
 events:{name:'事件顺序记忆',skill:'记忆力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:0},
-audio:{name:'听觉序列记忆',skill:'记忆力',description:'先阅读示范，再按提示作答；可暂停或重新开始。',color:1},
+audio:{name:'日常声音记忆',skill:'记忆力',description:'听拍手、敲门、滴水等日常声音，再按顺序选图标。不用辨别音高，也可选视觉模式。',color:1},
  arithmetic:{name:'心算挑战',skill:'计算力',description:'不用计算器，心算加减乘除；先括号再乘除后加减。',color:3},
  stroop:{name:'颜色干扰训练',skill:'专注力',description:'按本题规则识别颜色，留意规则切换。',color:3},idioms:{name:'成语填字',skill:'语言力',description:'根据释义补全成语。',color:2},reverse:{name:'数字倒序记忆',skill:'数字能力',description:'记住依次出现的数字，再倒序输入。',color:1},
  rotation:{name:'图形旋转识别',skill:'规划力',description:'只旋转不翻面，寻找相同图形。',color:4},
@@ -27,7 +27,7 @@ audio:{name:'听觉序列记忆',skill:'记忆力',description:'先阅读示范�
  reaction:{name:'反应与注意力',skill:'专注力',description:'看到“按”再点击，看到“停”请等待。',color:0},
 };
 export type Outcome='completed'|'skipped'|'ended'|'timeout';
-export interface Result {metrics?:{bestStreak:number;maxLength:number;meanResponse:number};comparison?:string;prescribed?:number;fast?:boolean;group?:1|2;id:string;sessionId:string;game:GameId;level:number;date:string;day:string;duration:number;target:number;correct:number;attempts:number;hints:number;outcome:Outcome;before:number;after:number;errors?:number;rating?:number;scoringVersion?:number;personalTarget?:number;rated?:boolean;adjustment?:string;explanation?:string;mode?:'daily'|'practice'|'legacy'}
+export interface Result {audioVariant?:'everyday'|'visual';metrics?:{bestStreak:number;maxLength:number;meanResponse:number};comparison?:string;prescribed?:number;fast?:boolean;group?:1|2;id:string;sessionId:string;game:GameId;level:number;date:string;day:string;duration:number;target:number;correct:number;attempts:number;hints:number;outcome:Outcome;before:number;after:number;errors?:number;rating?:number;scoringVersion?:number;personalTarget?:number;rated?:boolean;adjustment?:string;explanation?:string;mode?:'daily'|'practice'|'legacy'}
 export interface Difficulty {offer?:{level:number;duration:number;limit:number};level:number;lastChangeCount:number}
 export interface Settings {largeText:boolean;highContrast:boolean;sessionMinutes:6|8|10}
 export interface SchulteState {step?:number;kind:'schulte';size:number;cells:number[];next:number;highlight:number|null}
@@ -42,6 +42,6 @@ export type Direction='up'|'down'|'left'|'right';
 export interface SokobanBoard {width:number;height:number;walls:number[];goals:number[];boxes:number[];player:number}
 export interface SokobanState extends SokobanBoard {kind:'sokoban';initial:SokobanBoard;undo:{player:number;boxes:number[]}[];moves:number;solution:Direction[];highlight:Direction|null;optimalSteps?:number}
 export type GameState=LibraryState|VisualState|SchulteState|SudokuState|TwentyFourState|MemoryState|SokobanState|NumbersState|PatternsState|ReactionState;
-export interface Round {initialState?:GameState;ready?:boolean;manualLevel?:boolean;game:GameId;level:number;elapsed:number;limit:number;correct:number;attempts:number;hints:number;state:GameState;message:string}
-export interface Session {bonus?:{firstCount:number;generated:boolean;blocked:boolean;firstSeconds?:number};id:string;day:string;startedAt:string;plan:GameId[];index:number;elapsed:number;limit:number;paused:boolean;round:Round|null;results:Result[];finished:boolean;mode?:'daily'|'practice'|'legacy';version?:number;seed?:string;prepared?:Round[];replacements?:number[];transition?:number;review?:Round|null;endReason?:string}
+export interface Round {audioVariant?:'everyday'|'visual';initialState?:GameState;ready?:boolean;manualLevel?:boolean;game:GameId;level:number;elapsed:number;limit:number;correct:number;attempts:number;hints:number;state:GameState;message:string}
+export interface Session {focus?:GameId;bonus?:{firstCount:number;generated:boolean;blocked:boolean;firstSeconds?:number};id:string;day:string;startedAt:string;plan:GameId[];index:number;elapsed:number;limit:number;paused:boolean;round:Round|null;results:Result[];finished:boolean;mode?:'daily'|'practice'|'legacy';version?:number;seed?:string;prepared?:Round[];replacements?:number[];transition?:number;review?:Round|null;endReason?:string}
 export interface AppData {idiomProgress?:IdiomProgress;schemaVersion:1|2;settings:Settings;difficulties:Record<GameId,Difficulty>;results:Result[];active:Session|null;profileId?:string;plans?:Record<string,Session>}

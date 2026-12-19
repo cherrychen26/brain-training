@@ -19,4 +19,4 @@ test('手机首组实际判题后自动加练，离线刷新恢复第二组并�
  await page.getByRole('button',{name:'提前结束训练'}).click();await page.getByRole('button',{name:'结束并保存'}).click();await expect(page.getByRole('heading',{name:'把掌声送给自己'})).toBeVisible();await expect(page.locator('.result-list')).toContainText('第1组');await expect(page.locator('.result-list')).toContainText('第2组');await page.reload();await expect(page.getByRole('heading',{name:'把掌声送给自己'})).toBeVisible();await context.setOffline(false);
 });
 
-test.beforeEach(async({page})=>{await page.addLocatorHandler(page.getByRole('button',{name:'确认并开始训练',exact:true}),async()=>{await page.getByRole('button',{name:'确认并开始训练',exact:true}).click()})});
+test.beforeEach(async({page})=>{await page.addLocatorHandler(page.getByRole('button',{name:/^(确认并开始训练|用视觉开始)$/}),async()=>{await page.getByRole('button',{name:/^(确认并开始训练|用视觉开始)$/}).click()})});
