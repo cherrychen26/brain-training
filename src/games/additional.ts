@@ -9,7 +9,7 @@ export function generateAdditional(id:GameId,level:number,rng:()=>number):Number
  else if(level<=6){values=[start];for(let i=1;i<6;i++)values.push(values[i-1]+(i%2?a:b));rule=`交替加 ${a}、加 ${b}`}
  else{values=[start];for(let i=1;i<6;i++)values.push(values[i-1]+a+(i-1)*b);rule=`依次加 ${Array.from({length:5},(_,i)=>a+i*b).join('、')}，每次增量再加 ${b}`}
  const answer=values.pop()!,options=new Set([answer,answer+a,answer-a,answer+b+1]);let extra=1;while(options.size<4)options.add(answer+10+extra++);return {values,answer,choices:shuffle([...options].slice(0,4),rng),rule}});return {kind:'patterns',questions,index:0,feedback:'',answered:false,done:false}}
- const interval=3-level*.17,gap=.8+level*.03;return {kind:'reaction',palette:Math.floor(rng()*4),stimuli:shuffle(Array.from({length:12+2*Math.floor(level/3)},(_,i)=>i%3!==0),rng),index:0,interval,gap,deadline:interval,phase:'stimulus',responded:false,responseTimes:[],done:false};
+ const interval=3-level*.17,gap=.8+level*.03;return {kind:'reaction',palette:Math.floor(rng()*6),stimuli:shuffle(Array.from({length:12+2*Math.floor(level/3)},(_,i)=>i%3!==0),rng),index:0,interval,gap,deadline:interval,phase:'stimulus',responded:false,responseTimes:[],done:false};
 }
 export function advanceTimed(r:Round):Round{const s=r.state;if(isLibrary(s)&&s.phase==='show'&&r.elapsed>=s.deadline){s.phase='answer';s.questionStart=s.deadline;}
  if(s.kind==='memory'&&s.previewUntil!==undefined&&r.elapsed>=s.previewUntil)s.previewUntil=undefined;
